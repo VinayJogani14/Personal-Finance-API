@@ -1,0 +1,47 @@
+---
+# k8s/transaction-service.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: transaction-service
+  namespace: finance-api
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: transaction-service
+  template:
+    metadata:
+      labels:
+        app: transaction-service
+    spec:
+      containers:
+      - name: transaction-service
+        image: your-registry/transaction-service:latest
+        ports:
+        - containerPort: 8002
+        env:
+        - name: DATABASE_URL
+          value: "postgresql://financeuser:financepass@postgres:5432/finance_transactions"
+        - name: REDIS_URL
+          value: "redis://redis:6379"
+        resources:
+          requests:
+            cpu: "200m"
+            memory: "256Mi"
+          limits:
+            cpu: "1000m"
+            memory: "1Gi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: transaction-service
+  namespace: finance-api
+spec:
+  selector:
+    app: transaction-service
+  ports:
+  - port: 8002
+    targetPort: 8002
+  type: ClusterIP
